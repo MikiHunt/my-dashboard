@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Calendar } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -26,6 +26,11 @@ export function TodoForm({ open, onOpenChange, onSubmit, initialData, isLoading 
   const [priority, setPriority] = useState<TodoPriority>("medium")
   const [dueDate, setDueDate] = useState("")
   const [error, setError] = useState("")
+  const [minDate, setMinDate] = useState("")
+
+  useEffect(() => {
+    setMinDate(format(new Date(), "yyyy-MM-dd"))
+  }, [])
 
   const priorities: { value: TodoPriority; label: string }[] = [
     { value: "low", label: "Low" },
@@ -65,14 +70,16 @@ export function TodoForm({ open, onOpenChange, onSubmit, initialData, isLoading 
   }
 
   // Reset form when initialData changes (for editing)
-  if (initialData) {
-    setTitle(initialData.title)
-    setDescription(initialData.description || "")
-    setPriority(initialData.priority)
-    setDueDate(initialData.due_date ? format(parseISO(initialData.due_date), "yyyy-MM-dd") : "")
-  } else if (!open) {
-    resetForm()
-  }
+  useEffect(() => {
+    if (initialData) {
+      setTitle(initialData.title)
+      setDescription(initialData.description || "")
+      setPriority(initialData.priority)
+      setDueDate(initialData.due_date ? format(parseISO(initialData.due_date), "yyyy-MM-dd") : "")
+    } else if (!open) {
+      resetForm()
+    }
+  }, [initialData, open])
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -107,7 +114,7 @@ export function TodoForm({ open, onOpenChange, onSubmit, initialData, isLoading 
 
             <div className="grid gap-2">
               <Label htmlFor="priority">Priority</Label>
-              <Select value={priority} onValueChange={setPriority}>
+              <Select value={priority} onValueChange={(value) => setPriority(value as TodoPriority)}>
                 <SelectTrigger>
                   <SelectValue placeholder="Select priority" />
                 </SelectTrigger>
@@ -132,7 +139,7 @@ export function TodoForm({ open, onOpenChange, onSubmit, initialData, isLoading 
                   onChange={(e) => setDueDate(e.target.value)}
                   className="pl-10"
                   disabled={isLoading}
-                  min={format(new Date(), "yyyy-MM-dd")}
+                  min={minDate}
                 />
               </div>
             </div>
